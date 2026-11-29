@@ -1,7 +1,8 @@
 // Passage quotidien (cron Vercel, chaque jour vers 18 h en hiver, 19 h en été) :
 // 1. une petite lecture dans la base pour que Supabase ne mette jamais le projet en pause
 //    (formule gratuite : pause après 7 jours sans activité) ;
-// 2. les rappels automatiques : 4 jours et 2 jours avant la clôture des réponses,
+// 2. les rappels automatiques : « tu viens à l'entraînement ? » deux jours avant chaque
+//    entraînement de la semaine ; et 4 jours et 2 jours avant la clôture des réponses,
 //    une notification à ceux qui n'ont pas encore répondu (match entre nous, entraînement
 //    avec date limite, prochain match de l'équipe).
 // Essai sans rien envoyer : /api/reveil?essai=1 (affiche seulement des compteurs).
@@ -60,7 +61,23 @@ async function rappels(essai) {
   const { data: trDocs } = await admin.from('docs').select('id,data').eq('col', 'trainings')
   for (const d of trDocs || []) {
     const tr = d.data || {}
-    if (!tr.date || tr.date < jour) continue
+    // Entraînement de chaque semaine : « tu viens mercredi ? » deux jours avant, à ceux qui n'ont pas répondu
+    if (!tr.date) {
+      const dans2 = plusJours(jour, 2)
+      if (new Date(dans2 + 'T12:00:00Z').getUTCDay() !== Number(tr.dow)) continue
+      const eqH = equipes.get(tr.team); if (!eqH || eqH.ext) continue
+      const cleH = tr.id + '@' + dans2
+      const { data: etatH } = await admin.from('docs').select('data').eq('col', 'trainState').eq('id', cleH).maybeSingle()
+      if (etatH && etatH.data && etatH.data.v === 'X') continue
+      const { data: repH } = await admin.from('docs').select('data').eq('col', 'trainRsvp').eq('id', cleH).maybeSingle()
+      const rH = (repH && repH.data && repH.data.v) || {}
+      const pidsH = (await joueursDe(tr.team)).filter((p) => !rH[p.id]).map((p) => p.id)
+      const nomJour = new Intl.DateTimeFormat('fr-FR', { timeZone: 'UTC', weekday: 'long' }).format(new Date(dans2 + 'T12:00:00Z'))
+      await envoyer('tr:' + cleH, eqH.club, pidsH, 'Tu viens à l’entraînement ' + nomJour + ' ?',
+        'Entraînement ' + jourLong(dans2) + ' à ' + String(tr.time || '').replace(':', 'h') + '. Réponds « Je viens » ou « Je ne viens pas » : le coach prépare sa séance.')
+      continue
+    }
+    if (tr.date < jour) continue
     if (!tr.label && tr.lim == null) continue
     const cloture = plusJours(tr.date, -(Number(tr.lim) || 0))
     const n = JOURS_AVANT.find((k) => plusJours(cloture, -k) === jour)
