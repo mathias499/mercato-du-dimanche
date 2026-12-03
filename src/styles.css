@@ -246,3 +246,31 @@ details.fold.sub{background:var(--paper);border:none;border-radius:12px;padding:
 /* barre du bas : fixée à l'écran (ne flotte plus après le clavier ou un retour sur l'appli sur iPhone) */
 nav.tabs{position:fixed!important;left:0;right:0;bottom:0;width:100%;max-width:480px;margin:0 auto;box-sizing:border-box}
 main{padding-bottom:calc(104px + env(safe-area-inset-bottom))}
+
+/* ---------- Côté joueur : style adouci (moins de cadres, coins arrondis, plus d'air) ---------- */
+body.pl .mast{border-top:none;border-bottom:none;padding:2px 0 4px}
+body.pl .hero{border-radius:22px!important;overflow:hidden;box-shadow:0 6px 18px rgba(0,0,0,.12)}
+body.pl .hero .bar{background:none;padding:14px 16px 0;color:#FF8A80;letter-spacing:1px}
+body.pl .hero .in{padding:4px 16px 16px;gap:4px}
+body.pl .hero .big{font-size:30px!important;letter-spacing:.2px}
+body.pl .hero .vs{font-style:normal}
+body.pl .item{border:1px solid var(--line);border-radius:18px;padding:14px;background:#fff;gap:8px}
+body.pl .item:last-child{border-bottom:1px solid var(--line)}
+body.pl .item .hl{text-transform:none;font-size:18px!important}
+body.pl .panel{border-radius:18px;padding:14px;gap:8px}
+body.pl .btn{border-radius:14px}
+body.pl .btn.small{min-height:44px;font-size:14px;padding:0 16px;border-radius:12px}
+body.pl .btn.ghost{border:1.5px solid #CFCAC0}
+body.pl .chip{border-radius:999px;border:1.5px solid #CFCAC0}
+body.pl .chip.on{border-color:var(--ink)}
+body.pl .pill{border-radius:999px;padding:4px 10px;text-transform:none;letter-spacing:0;font-size:12px;font-weight:700}
+body.pl .kicker{font-size:16px;font-weight:800;text-transform:none;letter-spacing:0;color:var(--ink)}
+body.pl .label{text-transform:none;letter-spacing:0;font-size:13px}
+body.pl .hero .label{letter-spacing:.3px!important}
+body.pl .empty{border-radius:16px;border-width:1.5px}
+body.pl .bubble{border-radius:18px}
+body.pl .stats{border:none}
+body.pl details.fold{border-top:none;padding-top:0}
+body.pl details.fold.suite{background:var(--paper);border-radius:18px;padding:6px 14px 12px}
+body.pl details.fold.suite .item{background:#fff}
+body.pl main>*+*{margin-top:2px}
